@@ -1,0 +1,27 @@
+# .github/workflows/devsecops.yml
+
+name: DevSecOps Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  security_scan:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Kodun klonlanması
+      uses: actions/checkout@v3
+
+    - name: Statik Kod Analizi (Semgrep)
+      uses: returntocorp/semgrep-action@v1
+      with:
+        config: 'p/ci'  # Semgrep'in ön tanımlı CI kuralları
+        # Daha spesifik kurallar için config dosyası kullanılabilir
+
+    - name: Tarama Sonucu Kontrolü
+      if: failure()
+      run: exit 1  # Eğer güvenlik açığı varsa işlem başarısız olur, PR onaylanmaz
